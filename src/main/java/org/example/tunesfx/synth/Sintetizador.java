@@ -9,7 +9,6 @@ public class Sintetizador {
 
     private static final HashMap<Character,Double> KEY_FREQUENCIES = new HashMap<>();
     private boolean shouldGenerate;
-    private static final int NUM_OSCILLATORS = 5;
 
     // Componentes
     private Oscilator[] oscillators;
@@ -40,6 +39,20 @@ public class Sintetizador {
     private static final double PARAM_SMOOTHING = 0.3;
     private double smoothedCutoff = 1000.0;
     private double smoothedResonance = 0.5;
+
+    // --- Etapa de salida ---
+    // Drive: saturación suave que genera armónicos (hace audibles los graves).
+    private double driveGain = 1.0;
+    private static final double MAX_DRIVE = 10.0;
+    // Por encima de este nivel la señal se limita de forma progresiva.
+    private static final double SOFT_CLIP_THRESHOLD = 0.8;
+
+    // --- Sub-oscilador y compresor ---
+    private final SubOscillator subOscillator = new SubOscillator();
+    private final DcBlocker dcBlocker = new DcBlocker();
+    private final Compressor compressor = new Compressor();
+    private double subLevel = 0.0;
+    private int subOctave = -1;
 
     private int controlCounter = 0;
     private static final int CONTROL_RATE_SAMPLES = 64;
@@ -103,6 +116,53 @@ public class Sintetizador {
         }
     }
 
+    /**
+     * Drive / saturación de salida. 1.0 deja la señal limpia; cuanto más alto,
+     * más armónicos y más presencia (especialmente en graves).
+     */
+    public void setDriveGain(double gain) {
+        this.driveGain = Math.max(1.0, Math.min(MAX_DRIVE, gain));
+    }
+
+    public double getDriveGain() { return driveGain; }
+
+    /**
+     * Nivel del sub-oscilador (0.0 a 1.0). Sigue al primer oscilador, una o
+     * dos octavas por debajo.
+     */
+    public void setSubLevel(double level) {
+        this.subLevel = Math.max(0.0, Math.min(1.0, level));
+    }
+
+    public double getSubLevel() { return subLevel; }
+
+    /**
+     * Octava del sub-oscilador respecto al oscilador principal (-1 o -2).
+     */
+    public void setSubOctave(int octave) {
+        this.subOctave = Math.max(-2, Math.min(-1, octave));
+        updateSubFrequency();
+    }
+
+    public int getSubOctave() { return subOctave; }
+
+    /**
+     * Compresión de salida: 0.0 = desactivada, 1.0 = máxima.
+     */
+    public void setCompressorAmount(double amount) {
+        compressor.setAmount(amount);
+    }
+
+    public double getCompressorAmount() { return compressor.getAmount(); }
+
+    private void updateSubFrequency() {
+        if (oscillators.length == 0) {
+            return;
+        }
+        double octaveMultiplier = Math.pow(2.0, subOctave);
+        subOscillator.setFrequency(oscillators[0].getSoundingFrequency() * octaveMultiplier);
+    }
+
     public double nextSample() {
         double ampEnv = adsr.getNextEnvelope();
         double filterEnv = filterAdsr.getNextEnvelope();
@@ -126,7 +186,7 @@ public class Sintetizador {
                         double pitchMod = lfoModValue * LFO_PITCH_RANGE;
                         double pitchMultiplier = Math.pow(2.0, pitchMod / 12.0);
                         for (Oscilator osc : oscillators) {
-                            osc.setKeyFrequency(currentBaseFrequency * pitchMultiplier);
+                            osc.setPitchModulation(pitchMultiplier);
                         }
                         break;
                     default: break; 
@@ -153,33 +213,86 @@ public class Sintetizador {
             targetResonance = Math.max(0.1, Math.min(1.0, targetResonance));
             smoothedResonance += (targetResonance - smoothedResonance) * PARAM_SMOOTHING;
             filtro.setResonancia(smoothedResonance);
+
+            // El sub sigue al primer oscilador, incluido su control Tone
+            if (subLevel > 0.0) {
+                updateSubFrequency();
+            }
         }
         // 3. Mezcla y procesamiento de audio
         double totalSample = 0;
+        int activeOscillators = 0;
         for (Oscilator osc : oscillators) {
             totalSample += osc.getNextSample();
+            if (!osc.isMuted()) {
+                activeOscillators++;
+            }
         }
-        double muestraMezclada = totalSample / NUM_OSCILLATORS;
-        muestraMezclada *= ampEnv;
+        // Solo se divide entre los osciladores que realmente suenan: silenciar
+        // uno no debe bajar el nivel del resto.
+        double mix = totalSample / Math.max(1, activeOscillators);
+
+        // SUB: seno una o dos octavas por debajo, con su propio nivel
+        if (subLevel > 0.0) {
+            mix += subOscillator.getNextSample() * subLevel;
+        }
+
+        double muestraMezclada = mix * ampEnv;
         if (lfoActivado && lfo.getTarget() == LFO.Target.OSC_VOLUME) {
             muestraMezclada *= lfoVolumeGain;
         }
+
+        // Quitamos la continua antes de filtrar y comprimir
+        muestraMezclada = dcBlocker.process(muestraMezclada);
 
         if (filtroActivado) {
             muestraMezclada = filtro.procesar(muestraMezclada);
         }
 
+        // DRIVE: saturación suave. Genera armónicos, así que un grave se oye
+        // mucho más sin necesidad de subir el pico. La normalización evita que
+        // el nivel se dispare al subir el control.
+        if (driveGain > 1.0) {
+            muestraMezclada = Math.tanh(muestraMezclada * driveGain) / Math.tanh(driveGain);
+        }
+
+        // COMPRESOR: sube el nivel medio (RMS) antes de limitar los picos
+        muestraMezclada = compressor.process(muestraMezclada);
+
         if (!Double.isFinite(muestraMezclada)) {
             filtro.reset();
+            dcBlocker.reset();
+            compressor.reset();
             return 0.0;
         }
-        return Math.max(-1.0, Math.min(1.0, muestraMezclada));
+        return softClip(muestraMezclada);
+    }
+
+    /**
+     * Limitador suave: deja pasar la señal intacta por debajo del umbral y la
+     * comprime de forma progresiva por encima, evitando los armónicos duros
+     * del recorte a ±1.
+     */
+    private double softClip(double sample) {
+        double magnitude = Math.abs(sample);
+        if (magnitude <= SOFT_CLIP_THRESHOLD) {
+            return sample;
+        }
+
+        double excess = (magnitude - SOFT_CLIP_THRESHOLD) / (1.0 - SOFT_CLIP_THRESHOLD);
+        double limited = SOFT_CLIP_THRESHOLD + (1.0 - SOFT_CLIP_THRESHOLD) * Math.tanh(excess);
+        return Math.copySign(limited, sample);
     }
 
     public short[] generateSample(int numSamples) {
         for (Oscilator osc : oscillators) osc.resetPhase();
         filtro.reset();
         lfo.reset();
+        subOscillator.reset();
+        dcBlocker.reset();
+        compressor.reset();
+
+        updateSubFrequency();
 
         adsr.noteOn();
         filterAdsr.noteOn(); 
@@ -198,6 +311,7 @@ public class Sintetizador {
         if (!KEY_FREQUENCIES.containsKey(keyChar)) return;
         currentBaseFrequency = KEY_FREQUENCIES.get(keyChar);
         setFrequency(currentBaseFrequency);
+        updateSubFrequency();
         noteIsPressed = true;
 
         adsr.noteOn();

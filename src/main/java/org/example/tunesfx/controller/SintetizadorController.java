@@ -14,6 +14,7 @@ import org.example.tunesfx.synth.WaveViewer;
 import org.example.tunesfx.audio.Sample;
 import org.example.tunesfx.audio.SampleBank;
 import javafx.scene.control.*;
+import javafx.util.StringConverter;
 import org.example.tunesfx.synth.LFO;
 
 public class SintetizadorController {
@@ -48,6 +49,15 @@ public class SintetizadorController {
     @FXML private ToggleButton lfoToggleButton;
     @FXML private Label lfoRateLabel;
     @FXML private Label lfoAmountLabel;
+    @FXML private Slider keyTrackSlider;
+    @FXML private Label keyTrackLabel;
+    @FXML private Slider driveSlider;
+    @FXML private Label driveLabel;
+    @FXML private Slider subLevelSlider;
+    @FXML private Label subLevelLabel;
+    @FXML private Slider compSlider;
+    @FXML private Label compLabel;
+    @FXML private ComboBox<Integer> subOctaveCombo;
 
     private Oscilator[] oscillators;
     private Sintetizador logic;
@@ -86,6 +96,7 @@ public class SintetizadorController {
         configurarLFO();
         configurarADSR();
         configurarFilterADSR();
+        configurarOutput();
     }
 
     private void configurarADSR() {
@@ -245,6 +256,87 @@ public class SintetizadorController {
         filterEnvReleaseSlider.valueProperty().addListener((obs, oldVal, newVal) -> {
             filterAdsr.setReleaseTime(newVal.doubleValue());
         });
+    }
+
+    private void configurarOutput() {
+        keyTrackSlider.setMin(0.0);
+        keyTrackSlider.setMax(6.0);
+        keyTrackSlider.setValue(2.0);
+
+        driveSlider.setMin(1.0);
+        driveSlider.setMax(10.0);
+        driveSlider.setValue(1.0);
+
+        subLevelSlider.setMin(0.0);
+        subLevelSlider.setMax(100.0);
+        subLevelSlider.setValue(0.0);
+
+        compSlider.setMin(0.0);
+        compSlider.setMax(100.0);
+        compSlider.setValue(0.0);
+
+        subOctaveCombo.setConverter(new StringConverter<Integer>() {
+            @Override
+            public String toString(Integer value) {
+                // "-1 oct" se lee de un vistazo; con "-1" a secas la celda
+                // quedaba tan estrecha que JavaFX lo cortaba con "..."
+                return value == null ? "" : value + " oct";
+            }
+
+            @Override
+            public Integer fromString(String text) {
+                return text != null && text.startsWith("-2") ? -2 : -1;
+            }
+        });
+        subOctaveCombo.setItems(FXCollections.observableArrayList(-1, -2));
+        subOctaveCombo.setValue(-1);
+
+        // Aplicar los valores iniciales
+        applyKeyTrack(keyTrackSlider.getValue());
+        logic.setDriveGain(driveSlider.getValue());
+        logic.setSubLevel(subLevelSlider.getValue() / 100.0);
+        logic.setSubOctave(subOctaveCombo.getValue());
+        logic.setCompressorAmount(compSlider.getValue() / 100.0);
+        updateOutputLabels();
+
+        keyTrackSlider.valueProperty().addListener((obs, oldVal, newVal) -> {
+            applyKeyTrack(newVal.doubleValue());
+            updateOutputLabels();
+        });
+
+        driveSlider.valueProperty().addListener((obs, oldVal, newVal) -> {
+            logic.setDriveGain(newVal.doubleValue());
+            updateOutputLabels();
+        });
+
+        subLevelSlider.valueProperty().addListener((obs, oldVal, newVal) -> {
+            logic.setSubLevel(newVal.doubleValue() / 100.0);
+            updateOutputLabels();
+        });
+
+        compSlider.valueProperty().addListener((obs, oldVal, newVal) -> {
+            logic.setCompressorAmount(newVal.doubleValue() / 100.0);
+            updateOutputLabels();
+        });
+
+        subOctaveCombo.valueProperty().addListener((obs, oldVal, newVal) -> {
+            if (newVal != null) {
+                logic.setSubOctave(newVal);
+            }
+        });
+    }
+
+    private void applyKeyTrack(double dbPerOctave) {
+        for (Oscilator osc : oscillators) {
+            osc.setKeyTrackDbPerOctave(dbPerOctave);
+        }
+    }
+
+    private void updateOutputLabels() {
+        keyTrackLabel.setText(String.format("%.1f", keyTrackSlider.getValue()));
+        driveLabel.setText(String.format("x%.1f", driveSlider.getValue()));
+        subLevelLabel.setText(String.format("%.0f%%", subLevelSlider.getValue()));
+        compLabel.setText(String.format("%.0f%%", compSlider.getValue()));
     }
 
     private void actualizarLabelsFiltro() {

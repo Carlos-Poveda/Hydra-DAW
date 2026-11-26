@@ -27,8 +27,17 @@ public class Oscilator extends HBox {
     private double[] voiceStepSizes = new double[MAX_VOICES];
 
     private double keyFrequency;
+    private double pitchModulation = 1.0; // Multiplicador del LFO de pitch
     private int toneOffset;
     private int volume = 100;
+
+    // --- Key tracking: compensa la pérdida de percepción en notas graves ---
+    // La ganancia sube a medida que la nota suena más grave. Se calcula sobre
+    // la frecuencia real (incluyendo el control Tone), no sobre la tecla.
+    private static final double KEY_TRACK_REFERENCE_HZ = 220.0;
+    private static final double MAX_KEY_TRACK_DB = 18.0;
+    private double keyTrackDbPerOctave = 2.0;
+    private double keyTrackGain = 1.0;
 
     // UI Interactiva
     private double lastMouseY = -1;
@@ -159,16 +168,28 @@ public class Oscilator extends HBox {
             }
         }
 
-        // Normalización: Dividimos por la cantidad de voces activas para mantener energía estable
-        // evitando saturación (clipping).
-        double divisor = activeVoices > 0 ? activeVoices : 1;
+        // Normalización: las voces del unison están desafinadas entre sí, así
+        // que suman energía de forma incoherente. Dividir por la raíz del
+        // número de voces mantiene la energía estable sin comerse el unison.
+        double divisor = Math.sqrt(activeVoices > 0 ? activeVoices : 1);
         double normalizedSample = totalSample / divisor;
 
-        return normalizedSample * getVolumenMultiplier();
+        return normalizedSample * getVolumenMultiplier() * keyTrackGain;
     }
 
     public void setKeyFrequency(double frequency) {
         this.keyFrequency = frequency;
+        // Al fijar una nota nueva, la modulación de pitch vuelve a su base
+        this.pitchModulation = 1.0;
+        recalculateVoices();
+    }
+
+    /**
+     * Modulación de pitch del LFO. Se aplica encima de la nota, sin alterar
+     * la compensación de graves (que depende de la nota real).
+     */
+    public void setPitchModulation(double multiplier) {
+        this.pitchModulation = multiplier;
         recalculateVoices();
     }
 
@@ -179,9 +200,15 @@ public class Oscilator extends HBox {
         double baseRate = (double) WaveTable.SIZE / Sintetizador.AudioInfo.SAMPLE_RATE;
         double baseFreqWithTone = keyFrequency * Math.pow(2, getToneOffset());
 
+        // La compensación de graves depende de la frecuencia que suena de
+        // verdad, así que se recalcula aquí junto con el resto de la voz.
+        updateKeyTrackGain(baseFreqWithTone);
+
+        double soundingFreq = baseFreqWithTone * pitchModulation;
+
         // Si solo hay 1 voz, es la frecuencia pura
         if (activeVoices == 1) {
-            voiceStepSizes[0] = baseFreqWithTone * baseRate;
+            voiceStepSizes[0] = soundingFreq * baseRate;
             return;
         }
 
@@ -195,7 +222,7 @@ public class Oscilator extends HBox {
             // spread * detuneAmount es cuántos semitonos desafinamos
             double detuneMultiplier = Math.pow(2, (spread * detuneAmount) / 12.0); // Dividido por 12 para que sea sutil
 
-            double detunedFreq = baseFreqWithTone * detuneMultiplier;
+            double detunedFreq = soundingFreq * detuneMultiplier;
             voiceStepSizes[i] = detunedFreq * baseRate;
         }
     }
@@ -205,6 +232,36 @@ public class Oscilator extends HBox {
     public void setUpdateCallback(Runnable updateCallback) { this.updateCallback = updateCallback; }
     private double getVolumenMultiplier() { return volume / 100.0; }
     private double getToneOffset() { return toneOffset / 100d; }
+
+    /**
+     * Frecuencia que está sonando de verdad, incluyendo el control Tone y la
+     * modulación del LFO. La usa el sub-oscilador para seguirlas.
+     */
+    public double getSoundingFrequency() {
+        return keyFrequency * Math.pow(2, getToneOffset()) * pitchModulation;
+    }
+
+    /**
+     * Ajusta cuántos dB se compensan por cada octava que la nota baja de 220 Hz.
+     * 0.0 desactiva la compensación.
+     */
+    public void setKeyTrackDbPerOctave(double dbPerOctave) {
+        this.keyTrackDbPerOctave = Math.max(0.0, Math.min(6.0, dbPerOctave));
+        recalculateVoices();
+    }
+
+    public double getKeyTrackDbPerOctave() { return keyTrackDbPerOctave; }
+
+    private void updateKeyTrackGain(double soundingFrequency) {
+        if (keyTrackDbPerOctave <= 0.0 || soundingFrequency <= 0.0) {
+            keyTrackGain = 1.0;
+            return;
+        }
+
+        double octavesBelow = Math.log(KEY_TRACK_REFERENCE_HZ / soundingFrequency) / Math.log(2.0);
+        double gainDb = Math.min(MAX_KEY_TRACK_DB, Math.max(0.0, octavesBelow) * keyTrackDbPerOctave);
+        keyTrackGain = Math.pow(10.0, gainDb / 20.0);
+    }
 
     // Para la visualización gráfica (simplificada, solo muestra la voz central o suma)
     public double[] getSampleWaveform(int numSamples) {

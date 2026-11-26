@@ -10,8 +10,9 @@
 <?import javafx.scene.control.ToggleButton?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Slider?>
+<?import javafx.scene.control.Tooltip?>
 
-<Pane fx:id="rootPane" prefHeight="720.0" prefWidth="750.0" style="-fx-background-color: #030707;"
+<Pane fx:id="rootPane" prefHeight="720.0" prefWidth="770.0" style="-fx-background-color: #030707;"
       xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="org.example.tunesfx.controller.SintetizadorController">
     <children>
@@ -138,5 +139,66 @@
                 style="-fx-background-color: #fff; -fx-text-fill: black;" prefWidth="120"/>
         <Label layoutX="450.0" layoutY="570.0" text="Length (s):" textFill="WHITE"/>
         <Spinner fx:id="sampleLengthSpinner" editable="false" layoutX="520.0" layoutY="570.0" prefWidth="80.0" />
+
+        <!-- Panel de Salida: compensación de graves, sub, saturación y compresión -->
+        <VBox layoutX="645.0" layoutY="345.0" spacing="6"
+              style="-fx-background-color: #030707; -fx-border-color: #fff; -fx-border-width: 1; -fx-padding: 10;"
+              prefWidth="90" alignment="TOP_CENTER">
+            <Label text="OUTPUT" textFill="white" style="-fx-font-weight: bold; -fx-font-size: 10;"/>
+
+            <HBox spacing="8" alignment="CENTER">
+                <VBox spacing="2" alignment="CENTER">
+                    <Label text="Bass" textFill="#aaa" style="-fx-font-size: 9;">
+                        <tooltip>
+                            <Tooltip text="dB per octave added as the note goes below 220 Hz"/>
+                        </tooltip>
+                    </Label>
+                    <Slider fx:id="keyTrackSlider" orientation="VERTICAL" min="0" max="6" value="2" prefHeight="50"/>
+                    <Label fx:id="keyTrackLabel" text="2.0" textFill="white" style="-fx-font-size: 9;"/>
+                </VBox>
+
+                <VBox spacing="2" alignment="CENTER">
+                    <Label text="Drive" textFill="#aaa" style="-fx-font-size: 9;">
+                        <tooltip>
+                            <Tooltip text="Soft saturation: adds harmonics and presence"/>
+                        </tooltip>
+                    </Label>
+                    <Slider fx:id="driveSlider" orientation="VERTICAL" min="1" max="10" value="1" prefHeight="50"/>
+                    <Label fx:id="driveLabel" text="x1.0" textFill="white" style="-fx-font-size: 9;"/>
+                </VBox>
+            </HBox>
+
+            <HBox spacing="8" alignment="CENTER">
+                <VBox spacing="2" alignment="CENTER">
+                    <Label text="Sub" textFill="#aaa" style="-fx-font-size: 9;">
+                        <tooltip>
+                            <Tooltip text="Sub oscillator level, one or two octaves below"/>
+                        </tooltip>
+                    </Label>
+                    <Slider fx:id="subLevelSlider" orientation="VERTICAL" min="0" max="100" value="0" prefHeight="50"/>
+                    <Label fx:id="subLevelLabel" text="0%" textFill="white" style="-fx-font-size: 9;"/>
+                </VBox>
+
+                <VBox spacing="2" alignment="CENTER">
+                    <Label text="Comp" textFill="#aaa" style="-fx-font-size: 9;">
+                        <tooltip>
+                            <Tooltip text="Output compression: raises the average level"/>
+                        </tooltip>
+                    </Label>
+                    <Slider fx:id="compSlider" orientation="VERTICAL" min="0" max="100" value="0" prefHeight="50"/>
+                    <Label fx:id="compLabel" text="0%" textFill="white" style="-fx-font-size: 9;"/>
+                </VBox>
+            </HBox>
+
+            <VBox spacing="2" alignment="CENTER">
+                <Label text="Oct" textFill="#aaa" style="-fx-font-size: 9;">
+                    <tooltip>
+                        <Tooltip text="Sub oscillator octave"/>
+                    </tooltip>
+                </Label>
+                <ComboBox fx:id="subOctaveCombo" prefWidth="70" focusTraversable="false"
+                          style="-fx-font-size: 10;"/>
+            </VBox>
+        </VBox>
     </children>
 </Pane>
