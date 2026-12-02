@@ -56,10 +56,21 @@ public class PrincipalController {
     @FXML private Pane playlistGridContent;
 
     private Stage rackStage;
-    private static final File SAMPLES_DIRECTORY = new File("src/main/resources/samples");
+    private static final File SAMPLES_DIRECTORY = defaultSamplesDirectory();
     private static final Preferences LIBRARY_PREFERENCES =
             Preferences.userNodeForPackage(PrincipalController.class);
     private static final String PREF_LIBRARY_FOLDERS = "libraryFolders";
+
+    // Samples del usuario
+    private static File defaultSamplesDirectory() {
+        File base = new File(System.getProperty("user.home"), "Hydra");
+        File samples = new File(base, "samples");
+        if (!samples.exists()) {
+            samples.mkdirs();
+        }
+        return samples;
+    }
+
     private final List<File> externalLibraryFolders = new ArrayList<>();
     private List<PlaylistItem> songData = new ArrayList<>();
     private Line playheadLine; // La línea visual del cursor
