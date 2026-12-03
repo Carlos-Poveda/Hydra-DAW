@@ -4,17 +4,15 @@ Programa de desarrollo musical desarrollado en Java usando la librería de sonid
 
 ![Interfaz de HYDRA DAW](src/main/resources/images/hydra.png)
 
-## 🚀 Características
+## Características
 - Creación de sonidos usando el sintetizador
 - Creación de bucles y melodías usando sonidos propios o externos
 - Composición de canciones en la Playlist
 
-## 🛠️ Tecnologías utilizadas
+## Tecnologías utilizadas
 - **Java** (versión 17 o la que uses)
 - **Eclipse IDE**
 - *Otras librerías (ej. JavaFX, LWJGL)*
 
-## 📋 Requisitos e Instalación
-1. Clona este repositorio:
-   ```bash
-   git clone [https://github.com/Carlos-Poveda/Hydra-DAW.git](https://github.com/Carlos-Poveda/Hydra-DAW.git)
+## Instalación
+Descarga la última versión disponible en el apartado "Releases" de esta misma página
