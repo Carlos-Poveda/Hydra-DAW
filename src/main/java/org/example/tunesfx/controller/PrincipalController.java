@@ -9,6 +9,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
@@ -115,12 +116,12 @@ public class PrincipalController {
             Scene scene = openSynthButton.getScene();
             // Atajo: CTRL + S para el Sintetizador
             scene.getAccelerators().put(
-                    new KeyCodeCombination(KeyCode.S, KeyCombination.CONTROL_ANY),
+                    new KeyCodeCombination(KeyCode.S, KeyCombination.CONTROL_DOWN),
                     () -> handleOpenSynth(null)
             );
-            // Atajo: CTRL + R para el Channel Rack
+            // Atajo: CTRL + C para el Channel Rack
             scene.getAccelerators().put(
-                    new KeyCodeCombination(KeyCode.C, KeyCombination.CONTROL_ANY),
+                    new KeyCodeCombination(KeyCode.C, KeyCombination.CONTROL_DOWN),
                     () -> handleOpenChannelRack(null)
             );
         });
@@ -145,6 +146,12 @@ public class PrincipalController {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/example/tunesfx/SintetizadorView.fxml"));
             Pane synthRoot = loader.load();
             SintetizadorController synthController = loader.getController();
+
+            // Aplicar los estilos minimalistas solo a los sliders y ComboBoxes
+            // del sintetizador, sin cambiar la fuente del resto de la ventana.
+            String synthCss = getClass().getResource("/org/example/tunesfx/styles.css").toExternalForm();
+            synthRoot.lookupAll(".slider").forEach(node -> ((Parent) node).getStylesheets().add(synthCss));
+            synthRoot.lookupAll(".combo-box").forEach(node -> ((Parent) node).getStylesheets().add(synthCss));
 
             Stage synthStage = new Stage();
             setWindowIcon(synthStage);
@@ -178,7 +185,6 @@ public class PrincipalController {
                 rackStage = new Stage();
                 setWindowIcon(rackStage);
                 Scene rackScene = new Scene(rackRoot);
-                rackStage.setAlwaysOnTop(true);
 
 
                 String css = this.getClass().getResource("/org/example/tunesfx/styles.css").toExternalForm();

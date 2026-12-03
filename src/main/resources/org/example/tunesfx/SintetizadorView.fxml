@@ -12,7 +12,7 @@
 <?import javafx.scene.control.Slider?>
 <?import javafx.scene.control.Tooltip?>
 
-<Pane fx:id="rootPane" prefHeight="720.0" prefWidth="770.0" style="-fx-background-color: #030707;"
+<Pane fx:id="rootPane" styleClass="synth-minimal" prefHeight="720.0" prefWidth="770.0" style="-fx-background-color: #030707;"
       xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="org.example.tunesfx.controller.SintetizadorController">
     <children>

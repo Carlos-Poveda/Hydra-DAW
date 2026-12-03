@@ -97,17 +97,33 @@ public class Oscilator extends HBox {
         }, 4);
 
         setupMouseControl(volumeParameter, (change) -> {
+            // Arrastrar el volumen de un oscilador muteado lo desmutea y
+            // empieza desde 0 (el mute ya puso el volumen a 0).
+            if (muted) {
+                muteCheckBox.setSelected(false);
+            }
             volume += change;
             if (volume > 100) volume = 100; else if (volume < 0) volume = 0;
-            volumeParameter.setText(" " + volume + "%");
+            updateVolumeLabel();
         }, 3);
         // Mute binding (nuevo) para este Oscillator
         if (muteCheckBox != null) {
+            // Cargar los estilos solo en este control para no cambiar el resto
+            // de la ventana del sintetizador.
+            muteCheckBox.getStylesheets().add(
+                    getClass().getResource("/org/example/tunesfx/styles.css").toExternalForm()
+            );
             muteCheckBox.selectedProperty().addListener((obs, oldVal, newVal) -> {
                 setMuted(newVal);
+                updateVolumeLabel();
                 if (updateCallback != null) updateCallback.run();
             });
         }
+    }
+
+    // La etiqueta muestra el volumen efectivo: 0% mientras está muteado
+    private void updateVolumeLabel() {
+        volumeParameter.setText(" " + (muted ? 0 : volume) + "%");
     }
 
     // Helper para no repetir código de mouse
@@ -135,6 +151,11 @@ public class Oscilator extends HBox {
 
     public void setMuted(boolean muted) {
         this.muted = muted;
+        // Al mutear se olvida el volumen anterior: al desmutear se empieza
+        // desde 0 y se sube arrastrando.
+        if (muted) {
+            this.volume = 0;
+        }
     }
     public boolean isMuted() {
         return muted;

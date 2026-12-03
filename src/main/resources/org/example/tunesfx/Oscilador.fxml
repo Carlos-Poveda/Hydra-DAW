@@ -20,7 +20,7 @@
 
         <VBox alignment="CENTER_LEFT" spacing="2">
             <Label style="-fx-font-size: 9px;" text="Tone" textFill="#aaaaaa" />
-            <Label fx:id="toneValueLabel" style="-fx-font-weight: bold;" text="x0.00" textFill="WHITE" />
+            <Label fx:id="toneValueLabel" alignment="CENTER_LEFT" minWidth="42.0" prefWidth="42.0" style="-fx-font-weight: bold;" text="x0.00" textFill="WHITE" />
         </VBox>
 
         <VBox alignment="CENTER" spacing="2">
@@ -37,14 +37,14 @@
             <Label style="-fx-font-size: 9px;" text="Vol" textFill="#aaaaaa">
                 <VBox.margin><Insets left="10" /></VBox.margin>
             </Label>
-            <Label fx:id="volumeParameter" text="100%" textFill="WHITE">
+            <Label fx:id="volumeParameter" alignment="CENTER_LEFT" minWidth="40.0" prefWidth="40.0" text="100%" textFill="WHITE">
                 <VBox.margin><Insets left="10" /></VBox.margin>
             </Label>
         </VBox>
 
         <VBox alignment="CENTER" spacing="2">
             <!-- Mute por oscilador individual -->
-            <CheckBox fx:id="muteCheckBox" text="Mute" />
+            <CheckBox fx:id="muteCheckBox" styleClass="mute-check-box" text="Mute" />
         </VBox>
     </children>
 </fx:root>

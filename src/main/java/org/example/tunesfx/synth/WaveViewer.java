@@ -38,23 +38,23 @@ public class WaveViewer extends StackPane {
             return;
         }
 
-        // Usamos el GraphicsContext del Canvas interno
         GraphicsContext g = canvas.getGraphicsContext2D();
 
-        // Obtener dimensiones del Canvas
         final double width = canvas.getWidth();
         final double height = canvas.getHeight();
 
-        // 1. Limpiar el canvas
+        // Limpiar el canvas
         g.setFill(Color.web("#030707")); // COLOR DE FONDO DEL WAVEVIEWER        
         g.fillRect(0, 0, width, height);
 
-        // 2. Lógica de dibujo (sin cambios de lógica)
         final int PAD = 25;
         int numSamples = (int) (width - PAD * 2);
         double[] mixedSamples = new double[numSamples];
         for (Oscilator oscillator : oscillators) {
-            // Asegúrate de que el método getSampleWaveform exista y sea accesible
+            // Un oscilador muteado no suena, así que tampoco debe dibujarse
+            if (oscillator.isMuted()) {
+                continue;
+            }
             double[] samples = oscillator.getSampleWaveform(numSamples);
             for (int i = 0; i < samples.length; i++) {
                 mixedSamples[i] += samples[i] / oscillators.length;

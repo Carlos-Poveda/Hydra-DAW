@@ -221,16 +221,12 @@ public class Sintetizador {
         }
         // 3. Mezcla y procesamiento de audio
         double totalSample = 0;
-        int activeOscillators = 0;
         for (Oscilator osc : oscillators) {
             totalSample += osc.getNextSample();
-            if (!osc.isMuted()) {
-                activeOscillators++;
-            }
         }
-        // Solo se divide entre los osciladores que realmente suenan: silenciar
-        // uno no debe bajar el nivel del resto.
-        double mix = totalSample / Math.max(1, activeOscillators);
+        // Un oscilador muteado cuenta como silencio, igual que el volumen a 0:
+        // el nivel baja al silenciarlo y el visualizador lo refleja.
+        double mix = totalSample / Math.max(1, oscillators.length);
 
         // SUB: seno una o dos octavas por debajo, con su propio nivel
         if (subLevel > 0.0) {

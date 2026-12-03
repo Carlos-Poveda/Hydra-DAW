@@ -61,7 +61,7 @@
     -fx-padding: 0; 
 }
 
-/* 1. ELIMINAR EL FONDO AZUL EN EL HOVER DE MENUITEM y CUSTOMMENUITEM */
+/* ELIMINAR EL FONDO AZUL EN EL HOVER DE MENUITEM y CUSTOMMENUITEM */
 .context-menu .custom-menu-item:hover,
 .context-menu .custom-menu-item:focused,
 .context-menu .menu-item:hover,
@@ -69,7 +69,7 @@
     -fx-background-color: transparent;
 }
 
-/* 2. ESTILO PARA LOS MENU ITEMS ESTÁNDAR (Pitch / Tono) */
+/* ESTILO PARA LOS MENU ITEMS ESTÁNDAR (Pitch / Tono) */
 .context-menu .menu-item > .label {
     -fx-text-fill: white;
 }
@@ -270,4 +270,146 @@
 
 .tree-view:focused {
     -fx-background-color: #1A1A1A;
+}
+
+/* --- Checkbox de mute minimalista --- */
+.mute-check-box {
+    -fx-text-fill: #ffffff;
+}
+
+.mute-check-box > .box {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-border-color: #ffffff;
+    -fx-border-width: 1;
+    -fx-border-radius: 0;
+}
+
+/* El hover, el pulsado y el foco no deben añadir fondos ni anillos azules */
+.mute-check-box:hover > .box,
+.mute-check-box:armed > .box,
+.mute-check-box:focused > .box {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-border-color: #ffffff;
+    -fx-border-width: 1;
+}
+
+/* Tick fino: contorno de una marca de check */
+.mute-check-box > .box > .mark {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-shape: "M 2.5 8.5 L 6 12 L 14 3 L 12.5 1.5 L 6 9 L 4 7 Z";
+}
+
+.mute-check-box:selected > .box > .mark {
+    -fx-background-color: #ffffff;
+    -fx-background-insets: 1.5;
+}
+
+/* --- Sliders minimalistas del sintetizador --- */
+.synth-minimal .slider .track {
+    -fx-background-color: #ffffff;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-padding: 1px;
+}
+
+.synth-minimal .slider:vertical .track {
+    -fx-background-color: #ffffff;
+}
+
+.synth-minimal .slider .thumb {
+    -fx-background-color: #030707;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-border-color: #ffffff;
+    -fx-border-width: 1;
+    -fx-border-radius: 0;
+    -fx-padding: 4px;
+    -fx-effect: null;
+}
+
+.synth-minimal .slider .thumb:hover,
+.synth-minimal .slider .thumb:pressed {
+    -fx-background-color: #ffffff;
+}
+
+.synth-minimal .slider:disabled .track {
+    -fx-background-color: #444444;
+}
+
+.synth-minimal .slider:disabled .thumb {
+    -fx-border-color: #444444;
+}
+
+/* --- ComboBoxes minimalistas del sintetizador --- */
+.synth-minimal .combo-box {
+    -fx-background-color: #030707;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-border-color: #ffffff;
+    -fx-border-width: 1;
+    -fx-border-radius: 0;
+    -fx-padding: 0;
+}
+
+.synth-minimal .combo-box:hover,
+.synth-minimal .combo-box:focused,
+.synth-minimal .combo-box:showing {
+    -fx-background-color: #030707;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-border-color: #ffffff;
+}
+
+.synth-minimal .combo-box > .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: #ffffff;
+    -fx-padding: 3px 8px 3px 8px;
+}
+
+.synth-minimal .combo-box > .arrow-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0 8px 0 8px;
+}
+
+.synth-minimal .combo-box > .arrow-button > .arrow {
+    -fx-background-color: #ffffff;
+    -fx-background-insets: 0;
+    -fx-padding: 2px 4px 2px 4px;
+    -fx-shape: "M 0 0 h 8 l -4 4 z";
+}
+
+/* Desplegable de los ComboBox (es una escena aparte, por eso no lleva el prefijo) */
+.combo-box-popup > .list-view {
+    -fx-background-color: #030707;
+    -fx-background-insets: 0;
+    -fx-border-color: #ffffff;
+    -fx-border-width: 1;
+    -fx-effect: null;
+    -fx-padding: 0;
+}
+
+.combo-box-popup > .list-view .list-cell {
+    -fx-background-color: #030707;
+    -fx-text-fill: #ffffff;
+    -fx-padding: 4px 8px 4px 8px;
+}
+
+.combo-box-popup > .list-view .list-cell:filled:hover {
+    -fx-background-color: #1a1a1a;
+    -fx-text-fill: #ffffff;
+}
+
+.combo-box-popup > .list-view .list-cell:filled:selected {
+    -fx-background-color: #444444;
+    -fx-text-fill: #ffffff;
+}
+
+.combo-box-popup > .list-view .list-cell:filled:selected:hover {
+    -fx-background-color: #555555;
+    -fx-text-fill: #ffffff;
 }
