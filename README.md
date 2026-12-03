@@ -9,7 +9,7 @@ Programa de desarrollo musical desarrollado en Java usando la librería de sonid
 - Creación de bucles y melodías usando sonidos propios o externos
 - Composición de canciones en la Playlist
 
-## Tecnologías utilizadas
+## Tecnologías y herramientas utilizadas
 - **Java** (versión 25)
 - **Eclipse IDE**
 - *Otras librerías (ej. JavaFX, LWJGL)*
