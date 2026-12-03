@@ -13,6 +13,3 @@ Programa de desarrollo musical desarrollado en Java usando la librería de sonid
 - **Java** (versión 17 o la que uses)
 - **Eclipse IDE**
 - *Otras librerías (ej. JavaFX, LWJGL)*
-
-## Instalación
-Descarga la última versión disponible en el apartado "Releases" de esta misma página
