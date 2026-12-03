@@ -1,8 +1,8 @@
-# HYDRA DAW
+# HYDRA
 
 Programa de desarrollo musical desarrollado en Java usando la librería de sonido de LWJGL.
 
-![Interfaz de HYDRA DAW](src/main/resources/images/hydra.png)
+![Interfaz de HYDRA](src/main/resources/images/hydra.png)
 
 ## Características
 - Creación de sonidos usando el sintetizador
@@ -10,6 +10,6 @@ Programa de desarrollo musical desarrollado en Java usando la librería de sonid
 - Composición de canciones en la Playlist
 
 ## Tecnologías utilizadas
-- **Java** (versión 17 o la que uses)
+- **Java** (versión 25)
 - **Eclipse IDE**
 - *Otras librerías (ej. JavaFX, LWJGL)*
