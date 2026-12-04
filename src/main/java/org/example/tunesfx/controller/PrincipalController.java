@@ -152,6 +152,8 @@ public class PrincipalController {
             String synthCss = getClass().getResource("/org/example/tunesfx/styles.css").toExternalForm();
             synthRoot.lookupAll(".slider").forEach(node -> ((Parent) node).getStylesheets().add(synthCss));
             synthRoot.lookupAll(".combo-box").forEach(node -> ((Parent) node).getStylesheets().add(synthCss));
+            synthRoot.lookupAll(".spinner").forEach(node -> ((Parent) node).getStylesheets().add(synthCss));
+            synthRoot.lookupAll(".button").forEach(node -> ((Parent) node).getStylesheets().add(synthCss));
 
             Stage synthStage = new Stage();
             setWindowIcon(synthStage);

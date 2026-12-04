@@ -2,8 +2,10 @@ package org.example.tunesfx.controller;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
+import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.StackPane;
 import javafx.collections.FXCollections;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.SpinnerValueFactory;
@@ -30,6 +32,9 @@ public class SintetizadorController {
     @FXML private Pane rootPane;
     @FXML private Spinner<Double> sampleLengthSpinner;
     @FXML private Button guardarSample;
+    @FXML private Button helpButton;
+    @FXML private StackPane tutorialOverlay;
+    @FXML private Button closeTutorialButton;
     @FXML private Oscilator oscilador1;
     @FXML private Oscilator oscilador2;
     @FXML private Oscilator oscilador3;
@@ -65,6 +70,20 @@ public class SintetizadorController {
     public void initialize() {
         guardarSample.setText("Save sample");
         guardarSample.setOnAction(e -> handleSaveSample());
+        helpButton.setOnAction(e -> showTutorial());
+        closeTutorialButton.setOnAction(e -> hideTutorial());
+        tutorialOverlay.setOnMouseClicked(e -> {
+            if (e.getTarget() == tutorialOverlay) {
+                hideTutorial();
+            }
+        });
+
+        // Anclar el botón y el overlay al tamaño real de la ventana, que puede
+        // ser menor que el tamaño preferido por la barra de título y la pantalla.
+        helpButton.translateYProperty().bind(
+                rootPane.heightProperty().subtract(helpButton.heightProperty()).subtract(5));
+        tutorialOverlay.prefWidthProperty().bind(rootPane.widthProperty());
+        tutorialOverlay.prefHeightProperty().bind(rootPane.heightProperty());
         oscillators = new Oscilator[] {
                 oscilador1, oscilador2, oscilador3, oscilador4, oscilador5
         };
@@ -359,6 +378,13 @@ public class SintetizadorController {
     }
 
     public void handleKeyPressed(KeyEvent e) {
+        if (tutorialOverlay.isVisible()) {
+            if (e.getCode() == KeyCode.ESCAPE) {
+                hideTutorial();
+            }
+            e.consume();
+            return;
+        }
         String keyString = e.getText();
         if (keyString.isEmpty()) {
             if (e.getCode().isLetterKey() || e.getCode().isDigitKey()) {
@@ -373,5 +399,14 @@ public class SintetizadorController {
 
     public void handleKeyReleased(KeyEvent e) {
         logic.onKeyReleased();
+    }
+
+    private void showTutorial() {
+        tutorialOverlay.setVisible(true);
+        tutorialOverlay.toFront();
+    }
+
+    private void hideTutorial() {
+        tutorialOverlay.setVisible(false);
     }
 }

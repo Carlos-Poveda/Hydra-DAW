@@ -272,7 +272,7 @@
     -fx-background-color: #1A1A1A;
 }
 
-/* --- Checkbox de mute minimalista --- */
+/* Checkbox de mute */
 .mute-check-box {
     -fx-text-fill: #ffffff;
 }
@@ -297,7 +297,7 @@
     -fx-border-width: 1;
 }
 
-/* Tick fino: contorno de una marca de check */
+/* Tick fino */
 .mute-check-box > .box > .mark {
     -fx-background-color: transparent;
     -fx-background-insets: 0;
@@ -309,7 +309,7 @@
     -fx-background-insets: 1.5;
 }
 
-/* --- Sliders minimalistas del sintetizador --- */
+/* --- Sliders del sintetizador --- */
 .synth-minimal .slider .track {
     -fx-background-color: #ffffff;
     -fx-background-insets: 0;
@@ -345,7 +345,7 @@
     -fx-border-color: #444444;
 }
 
-/* --- ComboBoxes minimalistas del sintetizador --- */
+/* --- ComboBoxes del sintetizador --- */
 .synth-minimal .combo-box {
     -fx-background-color: #030707;
     -fx-background-insets: 0;
@@ -383,7 +383,7 @@
     -fx-shape: "M 0 0 h 8 l -4 4 z";
 }
 
-/* Desplegable de los ComboBox (es una escena aparte, por eso no lleva el prefijo) */
+/* Desplegable de los ComboBox */
 .combo-box-popup > .list-view {
     -fx-background-color: #030707;
     -fx-background-insets: 0;
@@ -412,4 +412,81 @@
 .combo-box-popup > .list-view .list-cell:filled:selected:hover {
     -fx-background-color: #555555;
     -fx-text-fill: #ffffff;
+}
+
+/* --- Spinner sample lenght del sintetizador --- */
+.synth-minimal .spinner {
+    -fx-background-color: #030707;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-border-color: #ffffff;
+    -fx-border-width: 1;
+    -fx-border-radius: 0;
+    -fx-padding: 0;
+}
+
+.synth-minimal .spinner:focused {
+    -fx-background-color: #030707;
+    -fx-border-color: #ffffff;
+}
+
+.synth-minimal .spinner .text-field {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-text-fill: #ffffff;
+    -fx-font-family: "System";
+    -fx-font-size: 12px;
+    -fx-font-weight: normal;
+    -fx-alignment: CENTER;
+}
+
+.synth-minimal .spinner .increment-arrow-button,
+.synth-minimal .spinner .decrement-arrow-button {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-padding: 2px 6px 2px 6px;
+}
+
+.synth-minimal .spinner .increment-arrow-button:hover,
+.synth-minimal .spinner .decrement-arrow-button:hover {
+    -fx-background-color: #1a1a1a;
+}
+
+.synth-minimal .spinner .increment-arrow,
+.synth-minimal .spinner .decrement-arrow {
+    -fx-background-color: #ffffff;
+}
+
+/* --- Botón guardar samples del sintetizador --- */
+.synth-minimal .button {
+    -fx-background-color: #030707;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-border-color: #ffffff;
+    -fx-border-width: 1;
+    -fx-border-radius: 0;
+    -fx-text-fill: #ffffff;
+    -fx-font-family: "System";
+    -fx-font-size: 12px;
+    -fx-padding: 4px 12px 4px 12px;
+}
+
+.synth-minimal .button:focused {
+    -fx-background-color: #030707;
+    -fx-border-color: #ffffff;
+    -fx-text-fill: #ffffff;
+}
+
+.synth-minimal .button:hover {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #ffffff;
+    -fx-text-fill: #030707;
+}
+
+.synth-minimal .button:pressed {
+    -fx-background-color: #cccccc;
+    -fx-border-color: #cccccc;
+    -fx-text-fill: #030707;
 }
